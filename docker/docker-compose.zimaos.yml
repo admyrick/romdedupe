@@ -1,0 +1,79 @@
+# ROMDedupe for ZimaOS: App Store > Install a customized app > Import > Docker Compose.
+# ZimaOS downloads images and can't build them, so publish the image first (docs/PLATFORMS.md).
+name: romdedupe
+services:
+  romdedupe:
+    image: ghcr.io/admyrick/romdedupe:latest
+    container_name: romdedupe
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      - target: 8787
+        published: "8787"
+        protocol: tcp
+    environment:
+      PUID: $PUID
+      PGID: $PGID
+      TZ: $TZ
+      ROMDEDUPE_NICE: "10"
+      ROMDEDUPE_IONICE: "best-effort:7"
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+      - type: bind
+        source: /DATA/ROMs
+        target: /roms/main
+        read_only: true
+      # Another drive or storage pool: copy its path from the Files app.
+      # - type: bind
+      #   source: /media/YOUR-DRIVE/ROMs
+      #   target: /roms/drive2
+      #   read_only: true
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    stop_grace_period: 40s
+    x-casaos:
+      envs:
+        - container: PUID
+          description:
+            en_US: User ID that can read your ROM folders
+        - container: PGID
+          description:
+            en_US: Group ID that can read your ROM folders
+      ports:
+        - container: "8787"
+          description:
+            en_US: Web page
+      volumes:
+        - container: /config
+          description:
+            en_US: Settings
+        - container: /data
+          description:
+            en_US: Database
+        - container: /roms/main
+          description:
+            en_US: ROM folder (read-only)
+x-casaos:
+  id: gg.retrohandhelds.romdedupe
+  architectures:
+    - amd64
+    - arm64
+  main: romdedupe
+  author: admyrick
+  category: Utilities
+  description:
+    en_US: Scan ROM collections, find duplicates and check files against DATs.
+  tagline:
+    en_US: Tidy the ROM collection you own
+  title:
+    en_US: ROMDedupe
+  index: /
+  port_map: "8787"
+  scheme: http

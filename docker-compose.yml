@@ -1,0 +1,38 @@
+# ROMDedupe for Synology (Container Manager > Project) and any other Docker host.
+# Copy .env.example to .env and edit it, or type the values in below.
+services:
+  romdedupe:
+    build: .
+    # Once the image is published you can replace "build: ." with:
+    # image: ghcr.io/admyrick/romdedupe:latest
+    image: romdedupe:local
+    container_name: romdedupe
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8787}:8787"
+    environment:
+      PUID: "${PUID:-1026}" # run "id" over SSH to find yours
+      PGID: "${PGID:-100}"
+      TZ: "${TZ:-America/New_York}"
+      # CPU: 0 (normal) to 19 (gives way to everything else).
+      ROMDEDUPE_NICE: "${NICE:-10}"
+      # Disk: "idle", "best-effort:0" to "best-effort:7", or "none".
+      ROMDEDUPE_IONICE: "${IONICE:-best-effort:7}"
+      # Needed only if a reverse proxy changes the address, e.g. https://roms.example.com
+      ROMDEDUPE_ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+    volumes:
+      - ./config:/config
+      - ./data:/data # keep this on a drive inside the NAS, never on a network share
+      # ROM folders. Everything under /roms shows up in "Add folders".
+      # "ro" means the app can't change a single file. Milestone 1 never needs more. Moving and
+      # deleting, which come later, need ROM_ACCESS=rw.
+      - "${ROMS:-/volume1/roms}:/roms/main:${ROM_ACCESS:-ro}"
+      # More drives: add a line each, with a different name after /roms/.
+      # - "/volume2/more-roms:/roms/volume2:${ROM_ACCESS:-ro}"
+      # - "/volumeUSB1/usbshare:/roms/usb1:${ROM_ACCESS:-ro}"
+    security_opt:
+      - no-new-privileges:true
+    # A share rather than a hard limit, because many Synology kernels don't support "cpus".
+    cpu_shares: 256
+    mem_limit: 768m
+    stop_grace_period: 40s # time to stop a scan at a safe point

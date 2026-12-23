@@ -1,0 +1,22 @@
+# ROMDedupe for Docker Desktop on Windows and macOS.
+# From the project folder: docker compose -f docker/docker-compose.desktop.yml up -d --build
+services:
+  romdedupe:
+    build: ..
+    image: romdedupe:local
+    container_name: romdedupe
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8787}:8787" # this computer only; drop 127.0.0.1 to share it
+    environment:
+      TZ: "${TZ:-America/New_York}"
+    volumes:
+      # The database needs a real Linux disk. A shared Windows or macOS folder can corrupt it.
+      - config:/config
+      - data:/data
+      # Windows: "D:/ROMs:/roms/d:ro"    macOS: "/Volumes/ROMS:/roms/external:ro"
+      - "${ROMS:?Set ROMS to your ROM folder}:/roms/main:${ROM_ACCESS:-ro}"
+    stop_grace_period: 40s
+volumes:
+  config:
+  data:
