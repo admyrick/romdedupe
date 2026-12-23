@@ -41,8 +41,11 @@ There is no login yet. Keep it on your home network.
 The scale test ran on a fast cloud machine. On a NAS, the first scan is limited by how fast the disks
 read. Expect roughly 2 hours per terabyte at 140 MB/s.
 
-**Not tested yet:** a real Synology or ZimaOS device, arm64, Docker Desktop, native Windows and macOS,
-and the image on its official base images (Docker Hub wasn't reachable, so a local stand-in was used).
+GitHub Actions runs the tests and builds the image for amd64 and arm64 on every push to `main`.
+
+**Not tested yet:** a real Synology or ZimaOS device, running on arm64 (it builds, but hasn't been run),
+Docker Desktop, and native Windows and macOS. The container run above used stand-in base images; the
+published image uses the official ones and hasn't been run yet.
 
 ## Known limitations
 
