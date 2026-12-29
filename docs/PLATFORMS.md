@@ -37,7 +37,8 @@ GitHub workflow does that: push the project to GitHub, wait for the CI run, and 
 Then change `ghcr.io/admyrick/romdedupe` if your repository has another name.
 
 1. Open **App Store > Install a customized app > Import** and paste
-   `docker/docker-compose.zimaos.yml`.
+   `docker/docker-compose.zimaos.yml`. Don't use the main `docker-compose.yml` here: the form reports
+   "Invalid ports", because it can't read its `${WEB_PORT:-8787}` style of settings.
 2. Change `/DATA/ROMs` to your ROM folder.
 3. For another drive or pool, copy its path from the Files app into the commented-out block.
    Drives are usually under `/media/`.
