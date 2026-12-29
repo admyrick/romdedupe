@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from backend.core import systems
-from backend.core.paths import PathNotAllowed, PatternSet, path_key, resolve_inside
+from backend.core.paths import PathNotAllowed, PatternSet, path_key, resolve_inside, same_place
 from backend.core.sets import parse_references, resolve_reference
 
 
@@ -21,6 +21,28 @@ def test_paths_stay_inside_roots(tmp_path: Path) -> None:
                 str(tmp_path / "roms2"), str(root) + "\0"):  # fmt: skip
         with pytest.raises(PathNotAllowed):
             resolve_inside(bad, [root])
+
+
+def test_one_folder_under_two_paths_is_noticed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A drive mounted twice has the same device and inode at both paths."""
+    from backend.core import paths
+
+    for folder in ("zima/ROMs/nes", "media/hd/ROMs/nes", "media/hd/ROMs/snes"):
+        (tmp_path / folder).mkdir(parents=True)
+
+    def identity(path: Path) -> tuple[int, int]:
+        inner = str(path).removeprefix(str(tmp_path))
+        return (1, hash(inner.replace("/media/hd", "/zima")))
+
+    zima, media = tmp_path / "zima/ROMs", tmp_path / "media/hd/ROMs"
+    assert not same_place(zima, media, [tmp_path])
+    monkeypatch.setattr(paths, "_identity", identity)
+    assert same_place(zima, media, [tmp_path])
+    assert same_place(zima, media / "nes", [tmp_path])
+    assert same_place(zima / "nes", media, [tmp_path])
+    assert not same_place(zima / "nes", media / "snes", [tmp_path])
 
 
 def test_patterns() -> None:

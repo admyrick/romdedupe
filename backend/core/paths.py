@@ -49,6 +49,37 @@ def overlaps(a: Path, b: Path) -> bool:
     return a.is_relative_to(b) or b.is_relative_to(a)
 
 
+def _identity(path: Path) -> tuple[int, int] | None:
+    """Device and inode, which stay the same whichever path leads to a folder."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_dev, st.st_ino) if st.st_ino else None
+
+
+def same_place(a: Path, b: Path, roots: Iterable[Path]) -> bool:
+    """Like :func:`overlaps`, but also catches one folder mounted under two paths.
+
+    NAS systems often show a drive in several places. Comparing only the text of the paths
+    would let the same files in twice.
+    """
+    if overlaps(a, b):
+        return True
+    limits = [Path(os.path.realpath(r)) for r in roots]
+
+    def chain(path: Path) -> list[Path]:
+        # Stop below the root itself: every library shares that.
+        return [
+            p for p in (path, *path.parents) if any(p != r and p.is_relative_to(r) for r in limits)
+        ]
+
+    one, two = _identity(a), _identity(b)
+    return (one is not None and one in map(_identity, chain(b))) or (
+        two is not None and two in map(_identity, chain(a))
+    )
+
+
 class PatternSet:
     """Include and exclude patterns, matched without regard to case.
 

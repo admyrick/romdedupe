@@ -861,6 +861,12 @@ tr[data-selected="true"] {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.missing-folder {
+  margin-top: 1rem;
+}
+.missing-folder summary {
+  cursor: pointer;
+}
 .folder-all {
   padding: 0.5rem 0 0.75rem 0.6rem;
 }

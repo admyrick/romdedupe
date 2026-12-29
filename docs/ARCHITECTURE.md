@@ -54,7 +54,7 @@ This covers all eight milestones. Parts marked **M1** exist today; the rest is t
 - **Archives are never rewritten.** A zip is a duplicate only if everything in it exists in the keeper.
   A pack that shares some games is reported, not touched.
 - **Copies in quarantine or on an offline drive don't count** as the surviving copy.
-- **Libraries can't overlap.** If two shared a file, it would look like a duplicate of itself.
+- **Libraries can't overlap**, even when one folder is mounted under two paths. If two shared a file, it would look like a duplicate of itself.
 - **Symbolic links are skipped** during scans, for the same reason.
 - **Missing files keep their database rows**, so nothing is hashed again if they come back.
 - **One job at a time** by default, and one file at a time on hard drives, where more is slower.
@@ -73,11 +73,13 @@ This covers all eight milestones. Parts marked **M1** exist today; the rest is t
 2. An unreachable drive is "unavailable". An empty folder that used to have files counts as
    unreachable, because that is how Docker shows an unplugged drive. **M1**
 3. A folder that can't be listed leaves its files as they were. **M1**
-4. Apply is refused until the preview has been reviewed. M5
-5. Right before each action, the file and its keeper are checked again: path, size, hash, and that they
+4. Moving and deleting stay off until `ROMDEDUPE_ALLOW_CHANGES=1` is set. Read-only mounts aren't enough by
+   themselves: Docker doesn't apply them to drives connected while the app is running. M5
+5. Apply is refused until the preview has been reviewed. M5
+6. Right before each action, the file and its keeper are checked again: path, size, hash, and that they
    aren't the same file under two names. M5
-6. A multi-file set moves completely or not at all. M5
-7. Each move is recorded before it happens and confirmed after, so a crash in between can be sorted out. M5
+7. A multi-file set moves completely or not at all. M5
+8. Each move is recorded before it happens and confirmed after, so a crash in between can be sorted out. M5
 
 ## Job states
 

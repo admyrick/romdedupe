@@ -181,6 +181,14 @@ export function FolderPicker({
               );
             })}
           </ul>
+          <details className="missing-folder">
+            <summary>Can't find a folder?</summary>
+            <p className="quiet small">
+              The app only sees folders that were passed to it when it was installed. Folders on another
+              computer have to be shared on your network, then added to this server's file manager. On
+              ZimaOS, that's Files, Add, LAN Storage. They then show up here under "media".
+            </p>
+          </details>
           {page?.truncated && <p className="quiet">Only the first 2,000 folders are shown.</p>}
         </section>
 

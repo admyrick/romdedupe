@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from backend.api.deps import ConfigDep, Conn, MutationDep
 from backend.api.jobs import queue_scans
 from backend.core import storage, systems
-from backend.core.paths import PathNotAllowed, is_system_junk, overlaps, resolve_inside
+from backend.core.paths import PathNotAllowed, is_system_junk, overlaps, resolve_inside, same_place
 from backend.queue import store
 
 router = APIRouter(tags=["libraries"])
@@ -181,8 +181,10 @@ def add_libraries(body: NewLibraries, config: ConfigDep, mutation: MutationDep) 
             if not real.is_dir():
                 raise HTTPException(400, f"{item.path} is not a folder")
             for name, other in taken:
-                if overlaps(real, other):
-                    raise HTTPException(409, f"{real} overlaps the library “{name}” ({other})")
+                if same_place(real, other, config.roots):
+                    raise HTTPException(
+                        409, f"{real} shares files with the library “{name}” ({other})"
+                    )
             name = (item.name or "").strip() or real.name or str(real)
             taken.append((name, real))
             ids.append(

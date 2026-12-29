@@ -1,5 +1,4 @@
 # ROMDedupe for ZimaOS: App Store > Install a customized app > Import > paste this file.
-# Change /DATA/ROMs below to your ROM folder first.
 # Every value is written out, because the ZimaOS form can't read ${NAME:-default}.
 name: romdedupe
 services:
@@ -25,15 +24,19 @@ services:
       - type: bind
         source: /DATA/AppData/romdedupe/data
         target: /data
+      # The device's own storage. Shows up in the app as "zima".
       - type: bind
-        source: /DATA/ROMs
-        target: /roms/main
+        source: /DATA
+        target: /roms/zima
         read_only: true
-      # Another drive: copy its path from the Files app, and remove the # signs.
-      # - type: bind
-      #   source: /media/YOUR-DRIVE/ROMs
-      #   target: /roms/drive2
-      #   read_only: true
+      # Other drives, and network shares added in Files > Add > LAN Storage. Shows up as "media".
+      # "rslave" lets the app see ones connected after it started.
+      - type: bind
+        source: /media
+        target: /roms/media
+        read_only: true
+        bind:
+          propagation: rslave
     stop_grace_period: 40s
 x-casaos:
   id: gg.retrohandhelds.romdedupe

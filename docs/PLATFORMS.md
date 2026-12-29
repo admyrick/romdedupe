@@ -39,9 +39,26 @@ Then change `ghcr.io/admyrick/romdedupe` if your repository has another name.
 1. Open **App Store > Install a customized app > Import** and paste
    `docker/docker-compose.zimaos.yml`. Don't use the main `docker-compose.yml` here: the form reports
    "Invalid ports", because it can't read its `${WEB_PORT:-8787}` style of settings.
-2. Change `/DATA/ROMs` to your ROM folder.
-3. For another drive or pool, copy its path from the Files app into the commented-out block.
-   Drives are usually under `/media/`.
+2. If port 8787 is taken, change `published` and `port_map` to a free one, such as `8788`.
+
+There are no ROM folders to fill in. The app can browse, read-only:
+
+| In "Add folders" | On the device |
+| --- | --- |
+| `zima` | `/DATA`, the device's own storage |
+| `media` | `/media`, where ZimaOS puts other drives and network shares |
+
+**Folders on another NAS or computer.** Share the folder there with SMB. In ZimaOS, open
+**Files > Add > LAN Storage** and enter the address, the share and its login. It then shows up in the app
+under `media`.
+
+- Docker's read-only setting doesn't cover a drive or share connected while the app is running. Restart the
+  app once after adding one.
+- If scans report "Permission denied", run `stat -c '%u %g' /media/YOUR-SHARE` over SSH and use those two
+  numbers as `PUID` and `PGID`.
+- If a share is missing after a reboot, check it in Files first, then restart the app.
+- The browser has no login yet, so anyone on your network can see the names of these folders. To show less,
+  replace `/DATA` with the folder you need.
 
 To try it without publishing, copy the project to the device and run `docker compose up -d --build` over SSH.
 
